@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stopwatch · Task-02 · PRODIGY INFOTECH</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e0f1c;
+    --card:#15192d;
+    --text:#f4f6fb;
+    --muted:#9aa3b8;
+    --brand:#7f67ff;
+    --brand2:#0ff1ce;
+    --radius:18px;
+    --shadow:0 8px 20px rgba(0,0,0,.3);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:Poppins, sans-serif;
+    background:linear-gradient(135deg, var(--bg), #05070d 100%);
+    color:var(--text); display:flex; flex-direction:column; align-items:center; min-height:100vh;
+  }
+  header{
+    text-align:center; padding:28px 20px 10px;
+  }
+  header h1{margin:0;font-size:2rem;background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;color:transparent}
+  header p{margin:6px 0;color:var(--muted);font-weight:600;letter-spacing:.5px}
+  .stopwatch{
+    background:var(--card); border:1px solid color-mix(in oklab, var(--brand) 30%, transparent);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:30px 25px; margin:20px; text-align:center; max-width:400px; width:100%;
+  }
+  .time{
+    font-size:3rem; font-weight:700; letter-spacing:2px; margin-bottom:18px;
+    background:linear-gradient(90deg,var(--brand),var(--brand2));
+    -webkit-background-clip:text; color:transparent;
+  }
+  .controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:20px}
+  button{
+    border:0; cursor:pointer; padding:10px 18px; border-radius:var(--radius);
+    font-weight:600; transition:transform .2s,box-shadow .2s;
+  }
+  button:hover{transform:translateY(-2px)}
+  .start{background:linear-gradient(90deg,var(--brand),var(--brand2));color:#0b0f1a}
+  .pause{background:color-mix(in oklab,var(--brand) 70%,transparent);color:#fff}
+  .reset{background:#ff5c5c;color:#fff}
+  .lap{background:#1c253f;color:var(--brand2);outline:1px solid color-mix(in oklab,var(--brand2) 40%,transparent)}
+  ul{list-style:none;padding:0;margin:0;text-align:left;max-height:200px;overflow:auto}
+  li{padding:6px 10px;margin:4px 0;background:#1a1f34;border-radius:10px;font-size:.9rem;color:var(--muted)}
+  footer{margin-top:auto;padding:20px;color:var(--muted);text-align:center;font-size:.85rem}
+</style>
+</head>
+<body>
+  <header>
+    <h1>Stopwatch Web Application</h1>
+    <p>PRODIGY INFOTECH · Comillas Negras · Task-02</p>
+  </header>
+
+  <div class="stopwatch">
+    <div id="time" class="time">00:00:00.00</div>
+    <div class="controls">
+      <button class="start" id="startBtn">Start</button>
+      <button class="pause" id="pauseBtn">Pause</button>
+      <button class="lap" id="lapBtn">Lap</button>
+      <button class="reset" id="resetBtn">Reset</button>
+    </div>
+    <ul id="laps"></ul>
+  </div>
+
+  <footer>© <span id="year"></span> PRODIGY INFOTECH · Stopwatch · Task-02</footer>
+
+<script>
+  const timeEl=document.getElementById('time'),
+        startBtn=document.getElementById('startBtn'),
+        pauseBtn=document.getElementById('pauseBtn'),
+        resetBtn=document.getElementById('resetBtn'),
+        lapBtn=document.getElementById('lapBtn'),
+        lapsEl=document.getElementById('laps'),
+        yearEl=document.getElementById('year');
+
+  let startTime=0,elapsed=0,timerInterval=null;
+
+  function format(ms){
+    const cs=Math.floor((ms%1000)/10),
+          s=Math.floor(ms/1000)%60,
+          m=Math.floor(ms/60000)%60,
+          h=Math.floor(ms/3600000);
+    return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}.${String(cs).padStart(2,"0")}`;
+  }
+
+  function update(){timeEl.textContent=format(elapsed+Date.now()-startTime)}
+
+  startBtn.onclick=()=>{
+    if(timerInterval)return;
+    startTime=Date.now()-elapsed;
+    timerInterval=setInterval(()=>update(),10);
+  }
+  pauseBtn.onclick=()=>{
+    if(!timerInterval)return;
+    clearInterval(timerInterval);
+    elapsed+=Date.now()-startTime;
+    timerInterval=null;
+  }
+  resetBtn.onclick=()=>{
+    clearInterval(timerInterval);
+    timerInterval=null; startTime=0; elapsed=0;
+    timeEl.textContent="00:00:00.00";
+    lapsEl.innerHTML="";
+  }
+  lapBtn.onclick=()=>{
+    if(!timerInterval)return;
+    const li=document.createElement("li");
+    li.textContent=`Lap ${lapsEl.childElementCount+1}: ${timeEl.textContent}`;
+    lapsEl.prepend(li);
+  }
+
+  yearEl.textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
